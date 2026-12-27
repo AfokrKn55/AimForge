@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AimForge</title>
+<style>
+[data-theme=classic]{--wall:#0e1013;--side:#181b1f;--card:#1b1f24;--panel:#15181c;--line:#2c323a;--text:#e8ecef;--sub:#a7b0ba;--acc:#3dff9a;--ink:#3dff9a;--onacc:#08140d;--tile:#1b1f24}
+[data-theme=hard]{--wall:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent) 0 0/170px 190px,radial-gradient(1px 1px at 90px 120px,#cfd6ff,transparent) 0 0/130px 150px,radial-gradient(1px 1px at 50px 60px,#fff,transparent) 0 0/97px 113px,radial-gradient(ellipse at 80% 15%,rgba(150,60,220,.45),transparent 55%),radial-gradient(ellipse at 30% 90%,rgba(40,90,220,.4),transparent 55%),#0b0720;--side:rgba(24,14,52,.82);--card:rgba(36,23,70,.92);--panel:rgba(27,17,55,.9);--line:#453375;--text:#f0ebff;--sub:#bfb2e0;--acc:#b58cff;--ink:#c7a8ff;--onacc:#14072b;--tile:#241746}
+[data-theme=chill]{--wall:#f5fbff;--side:#dcf0fd;--card:#fff;--panel:#ecf7fe;--line:#b4d9f2;--text:#14324a;--sub:#44637d;--acc:#89cff0;--ink:#14678f;--onacc:#08283f;--tile:#2f465c}
+[data-theme=perf]{--wall:#0a0a0a;--side:#121212;--card:#1a1a1a;--panel:#141414;--line:#303030;--text:#f2f2f2;--sub:#adadad;--acc:#ffd21f;--ink:#ffd21f;--onacc:#1a1400;--tile:#1a1a1a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:14px 'Segoe UI',system-ui,sans-serif;color:var(--text);background:var(--wall);display:flex}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:34px;padding:0 12px}
+button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+button.primary{background:var(--acc);color:var(--onacc);border:0;font-weight:700}
+select,input[type=text],input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 10px;min-width:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+input[type=range]{accent-color:var(--acc);width:100%;min-width:0}
+nav{width:179px;flex:none;background:var(--side);padding:20px 16px;display:flex;flex-direction:column;gap:6px}
+nav .brand{font-size:19px;font-weight:700;padding:0 8px 14px}
+nav .tab{text-align:left;height:42px;background:transparent;border:0}
+nav .tab.on{background:var(--acc);color:var(--onacc);font-weight:700;box-shadow:none}
+.cap{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:0}
+main{flex:1;min-width:0;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:12px}
+main>*{flex:none}
+header{display:flex;align-items:center;gap:12px}
+h1{margin:0;flex:1;font-size:26px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile{height:62px;padding:0;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.tile{overflow:hidden}
+.tile canvas{width:128px;height:128px;flex:none;transform:scale(1.6);image-rendering:pixelated}
+.hero{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.hero canvas.scene{display:block;width:100%;height:100%}
+.slider{display:flex;flex-direction:column;gap:4px;min-width:0}
+.slider span{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.slider b{color:var(--text);font-weight:400}
+.look{padding:0 0 6px;overflow:hidden}
+.look canvas{display:block;width:100%;height:70px;margin-bottom:6px}
+.note{font-size:12px;color:var(--sub)}
+.warn{font-size:13px;color:#ff8a8a}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:10}
+.dialog{width:440px;max-height:92vh;overflow:auto;background:var(--wall);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.power{position:relative;width:44px;flex:none;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;height:44px}
+.power::after{content:attr(data-tip);position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:var(--text);color:#888;mix-blend-mode:normal;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;white-space:nowrap}
+[data-theme] .power::after{background:var(--acc);color:var(--onacc)}
+.power:hover::after,.power:focus-visible::after{opacity:1}
+.ba{position:absolute;inset:0;opacity:0;cursor:ew-resize;width:100%;height:100%;margin:0;-webkit-appearance:none}
+.ba::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:400px}
+.tag{position:absolute;top:10px;padding:4px 10px;border-radius:4px;background:#111316;color:#fff;font-size:12px;font-weight:700;pointer-events:none}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="modal"></div>
+<script>
+'use strict';
+const TOKEN = new URLSearchParams(location.search).get('t') || '';
+const $ = (id) => document.getElementById(id);
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- words ---------- */
+const LANGS = ['English', 'Français', 'Español', 'Português', 'Русский', 'Nederlands', 'Polski', 'Italiano', 'Türkçe'];
+const WORDS = {
+  'Dashboard': 'Tableau de bord|Panel|Painel|Главная|Overzicht|Pulpit|Cruscotto|Panel',
+  'Crosshair': 'Viseur|Mira|Mira|Прицел|Richtkruis|Celownik|Mirino|Nişangah',
+  'Colors': 'Couleurs|Colores|Cores|Цвета|Kleuren|Kolory|Colori|Renkler',
+  'Theme': 'Thème|Tema|Tema|Тема|Thema|Motyw|Tema|Tema',
+  'Settings': 'Réglages|Ajustes|Definições|Настройки|Instellingen|Ustawienia|Impostazioni|Ayarlar',
+  'Quit': 'Quitter|Salir|Sair|Выход|Afsluiten|Wyjście|Esci|Çıkış',
+  'Close': 'Fermer|Cerrar|Fechar|Закрыть|Sluiten|Zamknij|Chiudi|Kapat',
+  'Back': 'Retour|Atrás|Voltar|Назад|Terug|Wstecz|Indietro|Geri',
+  'Save': 'Enregistrer|Guardar|Guardar|Сохранить|Opslaan|Zapisz|Salva|Kaydet',
+  'Language': 'Langue|Idioma|Idioma|Язык|Taal|Język|Lingua|Dil',
+  'Click sound': 'Son du clic|Sonido de clic|Som de clique|Звук нажатия|Klikgeluid|Dźwięk kliknięcia|Suono del clic|Tıklama sesi',
+  'Crosshair on': 'Viseur activé|Mira activada|Mira ligada|Прицел включён|Richtkruis aan|Celownik włączony|Mirino attivo|Nişangah açık',
+  'Color boost': 'Couleurs boostées|Realce de color|Realce de cor|Усиление цвета|Kleurboost|Wzmocnienie kolorów|Potenzia colori|Renk güçlendirme',
+  'Allowed in games': 'Autorisé en jeu|Permitido en juegos|Permitido em jogos|Разрешено в играх|Toegestaan in games|Dozwolone w grach|Consentito nei giochi|Oyunlarda izin',
+  'Support AimForge': 'Soutenir AimForge|Apoyar AimForge|Apoiar o AimForge|Поддержать AimForge|Steun AimForge|Wesprzyj AimForge|Sostieni AimForge|AimForge\'u destekle',
+  'Contact support': 'Contacter le support|Contactar soporte|Contactar suporte|Связаться с поддержкой|Contact opnemen|Kontakt z pomocą|Contatta il supporto|Desteğe ulaş',
+  'About AimForge': 'À propos d\'AimForge|Acerca de AimForge|Sobre o AimForge|Об AimForge|Over AimForge|O AimForge|Info su AimForge|AimForge hakkında',
+  'My profiles': 'Mes profils|Mis perfiles|Os meus perfis|Мои профили|Mijn profielen|Moje profile|I miei profili|Profillerim'
+};
+const t = (w) => { const i = LANGS.indexOf(S.lang) - 1; return i >= 0 && WORDS[w] ? WORDS[w].split('|')[i] : w; };
+
+/* ---------- crosshairs ---------- */
+const C = (name, cat, o) => Object.assign({ name, cat, kind: 'cross', l: 8, g: 4, w: 2, dot: 0, o: 1, r: 10, t: false, cells: [], color: '#3dff9a' }, o);
+const LIB = [
+  C('Classic cross', 'Crosses', {}), C('Solid plus', 'Crosses', { g: 0, w: 4 }), C('Small plus', 'Crosses', { l: 6, g: 0, w: 5 }),
+  C('Tiny cross', 'Crosses', { l: 4, g: 2 }), C('Wide gap', 'Crosses', { l: 6, g: 8, w: 3 }), C('Long thin', 'Crosses', { l: 14, g: 3, w: 1 }),
+  C('T shape', 'Crosses', { t: true, w: 3 }), C('X shape', 'X shapes', { kind: 'x', g: 3 }), C('Tight X', 'X shapes', { kind: 'x', l: 6, g: 1, w: 3 }),
+  C('Dot', 'Dots', { kind: 'dot', dot: 4 }), C('Big dot', 'Dots', { kind: 'dot', dot: 8 }), C('Cross and dot', 'Dots', { g: 5, dot: 2 }),
+  C('Circle', 'Circles', { kind: 'circle' }), C('Circle and dot', 'Circles', { kind: 'circle', dot: 2 }), C('Small ring', 'Circles', { kind: 'circle', r: 5 }),
+  C('Pixel diamond', 'Pixel art', { kind: 'pixel', o: 0, cells: ['7,4', '6,5', '8,5', '5,6', '9,6', '4,7', '10,7', '5,8', '9,8', '6,9', '8,9', '7,10'] }),
+  C('Pixel chevron', 'Pixel art', { kind: 'pixel', o: 0, cells: ['7,7', '6,8', '8,8', '5,9', '9,9', '4,10', '10,10'] })
+];
+const SIZE = 128, MID = 64;
+function drawCross(canvas, c) {
+  canvas.width = canvas.height = SIZE;
+  const x = canvas.getContext('2d');
+  if (c.kind === 'none') return;
+  const rects = [], a = MID - Math.floor(c.w / 2), b = a + c.w;
+  const pass = (width, color) => {
+    x.strokeStyle = color; x.lineWidth = width; x.beginPath();
+    if (c.kind === 'circle') x.arc(MID, MID, c.r, 0, Math.PI * 2);
+    if (c.kind === 'x') [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([i, j]) => {
+      const k = Math.SQRT1_2, near = c.g * k * 1.4, far = (c.g + c.l) * k * 1.4;
+      x.moveTo(MID + i * near, MID + j * near); x.lineTo(MID + i * far, MID + j * far);
+    });
+    x.stroke();
+  };
+  if (c.kind === 'circle' || c.kind === 'x') { if (c.o) pass(c.w + c.o * 2, '#000'); pass(c.w, c.color); }
+  if (c.kind === 'cross') {
+    rects.push([a - c.g - c.l, a, c.l, c.w], [b + c.g, a, c.l, c.w], [a, b + c.g, c.w, c.l]);
+    if (!c.t) rects.push([a, a - c.g - c.l, c.w, c.l]);
+  }
+  if (c.dot > 0) { const d = MID - Math.floor(c.dot / 2); rects.push([d, d, c.dot, c.dot]); }
+  if (c.kind === 'pixel') c.cells.forEach((k) => { const [px, py] = k.split(',').map(Number); rects.push([MID - 15 + px * 2, MID - 15 + py * 2, 2, 2]); });
+  x.fillStyle = '#000';
+  if (c.o) rects.forEach(([p, q, w, h]) => x.fillRect(p - c.o, q - c.o, w + c.o * 2, h + c.o * 2));
+  x.fillStyle = c.color;
+  rects.forEach(([p, q, w, h]) => x.fillRect(p, q, w, h));
+}
+function validCross(c) {
+  return c && ['cross', 'x', 'circle', 'dot', 'pixel', 'none'].includes(c.kind) && /^#[0-9a-f]{6}$/i.test(c.color) &&
+    ['l', 'g', 'w', 'dot', 'o', 'r'].every((k) => Number.isFinite(c[k]) && c[k] >= 0 && c[k] <= 60) &&
+    Array.isArray(c.cells) && c.cells.length <= 225 && c.cells.every((k) => /^\d{1,2},\d{1,2}$/.test(k));
+}
+const codeOf = (c) => ['AF1', c.kind, c.l, c.g, c.w, c.dot, c.o, c.r, c.t ? 1 : 0, c.color, c.cells.join(';')].join('|');
+function fromCode(text) {
+  const p = String(text).trim().split('|');
+  if (p.length !== 11 || p[0] !== 'AF1') return null;
+  const c = C('Pasted', 'Mine', { kind: p[1], l: +p[2], g: +p[3], w: +p[4], dot: +p[5], o: +p[6], r: +p[7], t: p[8] === '1', color: p[9], cells: p[10] ? p[10].split(';') : [] });
+  return validCross(c) ? c : null;
+}
+
+/* ---------- screen colors ---------- */
+const NAMES = { saturation: 'Saturation', brightness: 'Brightness', vibrance: 'Vibrance', contrast: 'Contrast', warmth: 'Warmth', hue: 'Hue shift', tint: 'Tint (green / pink)', red: 'Red', green: 'Green', blue: 'Blue', dark: 'Dark areas', bright: 'Bright areas', black: 'Black level', punch: 'Punch', gamma: 'Gamma' };
+const KEYS = Object.keys(NAMES);
+const values = (change) => { const v = {}; KEYS.forEach((k) => v[k] = change[k] || 0); return v; };
+const LOOKS = [['Natural', {}], ['Vivid', { saturation: 45, contrast: 16 }], ['Ultra', { saturation: 95, contrast: 32 }], ['Warm', { saturation: 25, warmth: 55 }], ['Cool', { saturation: 20, warmth: -55 }], ['Bright', { brightness: 50, saturation: 20 }], ['Deep', { contrast: 60, saturation: 30, brightness: -14 }]];
+const mul = (A, B) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+const I = () => [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const LUM = [0.213, 0.715, 0.072];
+function visionMatrix(name) {
+  const sim = { 'Red-weak': [[.567, .433, 0], [.558, .442, 0], [0, .242, .758]], 'Green-weak': [[.625, .375, 0], [.7, .3, 0], [0, .3, .7]], 'Blue-weak': [[.95, .05, 0], [0, .433, .567], [0, .475, .525]] }[name];
+  if (!sim) return I();
+  const shift = name === 'Blue-weak' ? [[1, 0, .7], [0, 1, .7], [0, 0, 0]] : [[0, 0, 0], [.7, 1, 0], [.7, 0, 1]];
+  const err = I().map((r, i) => r.map((v, j) => v - sim[i][j]));
+  return mul(shift, err).map((r, i) => r.map((v, j) => v + (i === j ? 1 : 0)));
+}
+/* returns {a: 3x3 matrix, o: offsets}, so that out = a * in + o */
+function colorTransform(v, vision) {
+  const s = clamp(1 + (v.saturation + v.vibrance / 2) / 100, 0, 2.5);
+  let a = I().map((r, i) => r.map((_, j) => LUM[j] * (1 - s) + (i === j ? s : 0)));
+  const h = v.hue * 1.8 * Math.PI / 180, co = Math.cos(h), si = Math.sin(h);
+  const rot = [
+    [.213 + co * .787 - si * .213, .715 - co * .715 - si * .715, .072 - co * .072 + si * .928],
+    [.213 - co * .213 + si * .143, .715 + co * .285 + si * .140, .072 - co * .072 - si * .283],
+    [.213 - co * .213 - si * .787, .715 - co * .715 + si * .715, .072 + co * .928 + si * .072]];
+  a = mul(visionMatrix(vision), mul(rot, a));
+  const k = clamp(1 + (v.contrast + v.punch / 2) / 200, .5, 1.75), br = clamp(1 + v.brightness / 200, .5, 1.5);
+  const gain = [v.red + v.warmth / 2 + v.tint / 4, v.green - v.tint / 2, v.blue - v.warmth / 2 + v.tint / 4].map((n) => clamp(1 + n / 250, .5, 1.6));
+  return { a: a.map((r, i) => r.map((n) => n * k * br * gain[i])), o: gain.map((g) => (1 - k) * .5 * br * g) };
+}
+function ramp(v) {
+  const out = []; let last = 0;
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255;
+    let y = Math.pow(x, 1 / Math.pow(2, v.gamma / 100));
+    y += v.dark / 400 * (1 - x) * (1 - x) * 4 * x + v.bright / 400 * x * x * 4 * (1 - x) + v.black / 500 * (1 - x);
+    last = Math.max(last, clamp(y, 0, 1));
+    out.push(last);
+  }
+  return out;
+}
+/* paint an image into a canvas with the colors applied from "from" (0..1) rightwards */
+function paintScene(canvas, image, v, vision, on, from) {
+  const w = canvas.width, h = canvas.height, x = canvas.getContext('2d');
+  if (!image.complete || !image.naturalWidth) return;
+  const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+  x.drawImage(image, (w - image.naturalWidth * scale) * .35, (h - image.naturalHeight * scale) * .6, image.naturalWidth * scale, image.naturalHeight * scale);
+  const start = Math.round(w * from);
+  if (!on || start >= w) return;
+  const data = x.getImageData(start, 0, w - start, h), d = data.data, { a, o } = colorTransform(v, vision), lut = ramp(v);
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    for (let c = 0; c < 3; c++) d[i + c] = lut[clamp(Math.round((a[c][0] * r + a[c][1] * g + a[c][2] * b + o[c]) * 255), 0, 255)] * 255;
+  }
+  x.putImageData(data, start, 0);
+}
+
+/* ---------- state ---------- */
+const DEFAULTS = () => ({
+  theme: 'classic', lang: 'English', sound: false, keys: { cross: 'Ctrl + Alt + C', over: 'F2', color: 'Ctrl + Shift + C' },
+  cross: Object.assign({}, LIB[0]), mine: [], crossOn: true, monitor: 0, opacity: 100, offx: 0, offy: 0,
+  v: values({ saturation: 30, vibrance: 20, contrast: 10 }), vision: 'Normal', boost: false, boostOnStart: false, profiles: [], shot: ''
+});
+let S = DEFAULTS();
+const U = { tab: 'Dashboard', crossTab: 'Library', cat: 'All', query: '', drawn: [], mirrorX: false, mirrorY: false, colorTab: 'Advanced', split: .5, big: false, dialog: '', rec: '', msg: '', code: '', monitors: 1, seq: -1, status: { cpu: '-', ram: '-' }, history: [], error: '', closed: false };
+/* one painted background for each theme */
+const backs = {}, scene = new Image();
+['classic', 'hard', 'chill', 'perf'].forEach((name) => { backs[name] = new Image(); backs[name].onload = () => render(); backs[name].src = 'bg-' + name + '.png'; });
+scene.onload = () => render();
+
+/* ---------- talking to the Windows side ---------- */
+let chain = Promise.resolve();
+function send(path, body) {
+  chain = chain.then(() => fetch(path, { method: 'POST', headers: { 'X-Token': TOKEN }, body })).catch(() => {});
+  return chain;
+}
+const timers = {};
+const later = (name, ms, fn) => { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); };
+function pushOverlay() {
+  later('overlay', 20, () => {
+    const cv = document.createElement('canvas'); drawCross(cv, S.cross);
+    send('/overlay', [S.crossOn ? 1 : 0, S.monitor, S.offx, S.offy, S.opacity, cv.toDataURL('image/png').split(',')[1]].join('|'));
+  });
+}
+function colorBody() {
+  const { a, o } = colorTransform(S.v, S.vision), m = [];
+  /* Windows uses row vectors: m[input][output], with offsets in the fifth row */
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) m.push(i < 3 && j < 3 ? a[j][i] : i === 4 && j < 3 ? o[j] : i === j ? 1 : 0);
+  return [S.boost ? 1 : 0, m.map((n) => n.toFixed(5)).join(','), ramp(S.v).map((n) => Math.round(n * 65535)).join(',')].join('|');
+}
+const pushColor = () => later('color', 40, () => send('/color', colorBody()));
+const pushKeys = () => send('/keys', [S.keys.cross, S.keys.over, S.keys.color].join('|'));
+const save = () => later('save', 300, () => send('/state', JSON.stringify(S)));
+
+/* change state, apply it and redraw */
+function set(change, what) {
+  Object.assign(S, change);
+  if (!what || what.includes('o')) pushOverlay();
+  if (!what || what.includes('c')) pushColor();
+  save(); render();
+}
+const ui = (change) => { Object.assign(U, change); render(); };
+const edit = (change) => { U.msg = ''; set({ cross: Object.assign({}, S.cross, { name: 'Custom' }, change) }, 'o'); };
+
+/* ---------- sound ---------- */
+let audio;
+function bubble() {
+  try {
+    audio = audio || new AudioContext(); audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime;
+    o.frequency.setValueAtTime(320, at); o.frequency.exponentialRampToValueAtTime(760, at + .09);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.14, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .13);
+    o.connect(g); g.connect(audio.destination); o.start(at); o.stop(at + .14);
+  } catch (e) {}
+}
+const pressed = (e) => { if (S.sound && e.target.closest('button,input,select,label')) bubble(); };
+document.addEventListener('pointerdown', pressed, true);
+document.addEventListener('click', (e) => { if (e.detail === 0 && e.target.closest('button')) pressed(e); }, true);
+
+/* ---------- building blocks ---------- */
+let actions = [];
+const on = (fn) => 'data-a="' + (actions.push(fn) - 1) + '"';
+const btn = (label, fn, cls, extra) => `<button class="${cls || ''}" ${on(fn)} ${extra || ''}>${label}</button>`;
+const choices = (list, current, fn, label) => list.map((n) => btn(label ? label(n) : esc(n), () => fn(n), current === n ? 'on' : '')).join('');
+const check = (label, value, fn) => `<label class="row" style="min-height:36px"><input type="checkbox" id="chk-${esc(label)}" ${value ? 'checked' : ''} ${on(fn)}>${label}</label>`;
+const slider = (id, label, value, min, max, fn, shown) => `<label class="slider"><span>${label}<b id="out-${id}">${shown === undefined ? value : shown}</b></span><input type="range" id="${id}" min="${min}" max="${max}" value="${value}" ${on(fn)}></label>`;
+const cols = (n) => `grid-template-columns:repeat(${n},minmax(0,1fr))`;
+const tile = (c, fn) => `<button class="tile ${JSON.stringify(c) === JSON.stringify(S.cross) ? 'on' : ''}" title="${esc(c.name)}" ${on(fn)}><canvas data-cross="${esc(JSON.stringify(c))}"></canvas></button>`;
+const pick = (c) => () => set({ cross: Object.assign({}, c), crossOn: true }, 'o');
+const look = ([name, change]) => {
+  const v = values(change), same = S.boost && KEYS.every((k) => S.v[k] === v[k]);
+  return `<button class="look ${same ? 'on' : ''}" ${on(() => set({ v, boost: true }, 'c'))}><canvas width="180" height="90" data-look="${esc(JSON.stringify(v))}"></canvas>${name}</button>`;
+};
+const boostButton = () => btn(t('Color boost') + ': ' + (S.boost ? 'On' : 'Off'), () => set({ boost: !S.boost }, 'c'), S.boost ? 'primary' : '');
+const onSwitch = () => check(t('Crosshair on'), S.crossOn, () => set({ crossOn: !S.crossOn }, 'o'));
+const shown = (k) => {
+  const n = S.v[k];
+  if (k === 'hue') return Math.round(n * 1.8) + '°';
+  if (k === 'gamma') return 'x' + Math.pow(2, n / 100).toFixed(2);
+  return k === 'contrast' || k === 'saturation' ? (100 + n) + ' %' : String(n);
+};
+const colorSlider = (k) => slider('c-' + k, NAMES[k], S.v[k], -100, 100, (e) => set({ v: Object.assign({}, S.v, { [k]: +e.target.value }) }, 'c'), shown(k));
+
+/* ---------- screens ---------- */
+function profiles() {
+  const rows = S.profiles.map((p, i) => `<div class="panel" style="flex-direction:row;align-items:center;padding:8px">
+    <canvas data-cross="${esc(JSON.stringify(p.cross))}" style="width:64px;height:64px;background:var(--tile);border-radius:6px"></canvas>
+    <input type="text" id="prof-${i}" aria-label="Profile name" value="${esc(p.name)}" style="flex:1" ${on((e) => { S.profiles[i].name = e.target.value.slice(0, 40); save(); })}>
+    ${btn('Load', () => set({ cross: Object.assign({}, p.cross), v: Object.assign({}, p.v), vision: p.vision, boost: p.boost, crossOn: true }))}
+    ${btn('Delete', () => { if (confirm('Delete this profile?')) set({ profiles: S.profiles.filter((_, j) => j !== i) }, ''); })}</div>`).join('');
+  return `<p class="cap">${t('My profiles')}</p>${rows || '<div class="note">No profiles yet. A profile remembers your crosshair and screen colors.</div>'}
+    ${btn('Save my setup', () => set({ profiles: S.profiles.concat({ name: 'Profile ' + (S.profiles.length + 1), cross: Object.assign({}, S.cross), v: Object.assign({}, S.v), vision: S.vision, boost: S.boost }) }, ''), 'primary')}`;
+}
+function dashboard() {
+  return `<header><h1>${t('Dashboard')}</h1>${onSwitch()}</header>
+  <div class="hero" style="height:220px;flex:none"><canvas class="scene" id="hero" width="732" height="220"></canvas>
+    <canvas id="heroCross" style="position:absolute;left:130px;top:46px;width:128px;height:128px"></canvas>
+    <div class="panel" style="position:absolute;right:18px;top:40px;width:270px;background:var(--wall)">
+      <div style="font-size:22px;font-weight:700">${esc(S.crossOn ? S.cross.name : 'Crosshair off')}</div>
+      ${btn('All crosshairs', () => ui({ tab: 'Crosshair', crossTab: 'Library' }), 'primary')}
+      ${btn('I have a code', () => ui({ tab: 'Crosshair', crossTab: 'Library' }))}</div></div>
+  <p class="cap">Popular crosshairs</p>
+  <div class="grid" style="${cols(10)}">${[0, 1, 3, 9, 7, 6, 2, 12, 15, 16].map((i) => tile(LIB[i], pick(LIB[i]))).join('')}</div>
+  <p class="cap">Screen colors</p><div class="grid" style="${cols(7)}">${LOOKS.map(look).join('')}</div>
+  ${profiles()}`;
+}
+function paint(x, y) {
+  const from = U.last || [x, y], steps = Math.max(Math.abs(x - from[0]), Math.abs(y - from[1]), 1), ink = new Set(U.drawn);
+  for (let i = 0; i <= steps; i++) {
+    const px = Math.round(from[0] + (x - from[0]) * i / steps), py = Math.round(from[1] + (y - from[1]) * i / steps);
+    (U.mirrorX ? [px, 14 - px] : [px]).forEach((a) => (U.mirrorY ? [py, 14 - py] : [py]).forEach((b) => U.erasing ? ink.delete(a + ',' + b) : ink.add(a + ',' + b)));
+  }
+  U.last = [x, y]; U.drawn = Array.from(ink);
+  edit({ kind: 'pixel', cells: U.drawn, dot: 0, o: 0 });
+}
+function crossScreen() {
+  const q = U.query.trim().toLowerCase();
+  const match = (c) => (['All', 'Mine'].includes(U.cat) || c.cat === U.cat) && c.name.toLowerCase().includes(q);
+  let left;
+  if (U.crossTab === 'Library') {
+    const mine = S.mine.map((c, i) => [c, i]).filter(([c]) => c.name.toLowerCase().includes(q));
+    left = `<input type="search" id="query" placeholder="Search a crosshair" value="${esc(U.query)}" ${on((e) => ui({ query: e.target.value }))}>
+      <div class="row">${choices(['All', 'Mine', 'Crosses', 'X shapes', 'Dots', 'Circles', 'Pixel art'], U.cat, (n) => ui({ cat: n }))}</div>
+      <p class="cap">My crosshairs</p><div class="grid" style="${cols(5)}">${btn('None', () => edit({ kind: 'none', dot: 0 }), 'tile', 'style="color:#fff"')}
+      ${mine.map(([c]) => tile(c, pick(c))).join('')}</div>
+      ${S.mine.some((c) => JSON.stringify(c) === JSON.stringify(S.cross)) ? btn('Delete selected saved crosshair', () => set({ mine: S.mine.filter((c) => JSON.stringify(c) !== JSON.stringify(S.cross)) }, '')) : ''}
+      <p class="cap">Crosshairs</p><div class="grid" style="${cols(5)}">${U.cat === 'Mine' ? '' : LIB.filter(match).map((c) => tile(c, pick(c))).join('')}</div>`;
+  } else {
+    let cells = '';
+    for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+      const lit = U.drawn.includes(x + ',' + y);
+      cells += `<div class="cell" data-x="${x}" data-y="${y}" style="width:22px;height:22px;border-radius:3px;background:${lit ? S.cross.color : (x === 7 || y === 7 ? '#333a44' : '#22272e')}"></div>`;
+    }
+    left = `<div class="note">Hold the mouse button and drag to draw. Start on a filled square to erase.</div>
+      <div class="row">${check('Mirror left and right', U.mirrorX, () => ui({ mirrorX: !U.mirrorX }))}${check('Mirror top and bottom', U.mirrorY, () => ui({ mirrorY: !U.mirrorY }))}</div>
+      <div id="pad" style="display:grid;grid-template-columns:repeat(15,22px);gap:2px;justify-content:center;touch-action:none;user-select:none">${cells}</div>
+      ${btn('Clear', () => { U.drawn = []; edit({ kind: 'pixel', cells: [], dot: 0 }); })}`;
+  }
+  const colors = ['#3dff9a', '#00ffff', '#ffff00', '#ff4040', '#ff00ff', '#ff9000', '#ffffff', '#000000', '#80ff00', '#b0ff30', '#ffd400', '#00c0ff', '#2070ff', '#9b5cff', '#ff69b4', '#ff8050'];
+  const num = (k, label, min, max) => slider('x-' + k, label, S.cross[k], min, max, (e) => edit({ [k]: +e.target.value }));
+  const place = (k, label, min, max) => slider('s-' + k, label, S[k], min, max, (e) => set({ [k]: +e.target.value }, 'o'));
+  return `<header><h1>${t('Crosshair')}</h1>${onSwitch()}</header>
+  <div class="row">${choices(['Library', 'Create'], U.crossTab, (n) => {
+    U.crossTab = n;
+    if (n === 'Create') { U.drawn = S.cross.kind === 'pixel' ? S.cross.cells.slice() : []; edit({ kind: 'pixel', cells: U.drawn, dot: 0 }); } else render();
+  })}</div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:12px">
+    <section class="panel">${left}</section>
+    <section class="panel">
+      <div style="height:128px;background:#4a564c;border-radius:8px;display:flex;justify-content:center"><canvas id="preview" style="width:128px;height:128px"></canvas></div>
+      <div class="grid" style="${cols(2)}">${btn('Copy my code', () => { U.code = codeOf(S.cross); U.msg = 'Code is in the box.'; navigator.clipboard.writeText(U.code).then(() => ui({ msg: 'Code copied.' }), () => {}); render(); })}
+      ${btn('Paste a code', () => { const c = fromCode(U.code); if (!c) return ui({ msg: 'That is not a valid code.' }); U.msg = 'Code applied.'; set({ cross: c }, 'o'); })}</div>
+      <input type="text" id="code" placeholder="Put a code here, then press Paste a code" value="${esc(U.code)}" ${on((e) => { U.code = e.target.value; })}>
+      <div class="note" role="status">${esc(U.msg)}</div>
+      <div class="grid" style="grid-template-columns:repeat(8,28px);justify-content:space-between">${colors.map((c) => `<button aria-label="${c}" ${on(() => edit({ color: c }))} style="width:28px;height:28px;min-height:0;padding:0;border-radius:14px;background:${c};border:2px solid ${S.cross.color === c ? 'var(--text)' : 'var(--line)'}"></button>`).join('')}</div>
+      <label class="between">Custom color<input type="color" id="custom" value="${S.cross.color}" ${on((e) => edit({ color: e.target.value }))}></label>
+      ${num('l', 'Length', 1, 30)}${num('w', 'Thickness', 1, 12)}${num('g', 'Gap', 0, 20)}${num('dot', 'Center dot', 0, 16)}${num('o', 'Outline', 0, 4)}${num('r', 'Circle size', 2, 40)}
+      ${place('opacity', 'Opacity %', 10, 100)}${place('offx', 'Move left / right', -100, 100)}${place('offy', 'Move up / down', -100, 100)}
+      <label class="between">Monitor<select id="monitor" ${on((e) => set({ monitor: +e.target.value }, 'o'))}>${Array.from({ length: U.monitors }, (_, i) => `<option value="${i}" ${S.monitor === i ? 'selected' : ''}>Monitor ${i + 1}</option>`).join('')}</select></label>
+      ${btn(t('Save'), () => { if (S.cross.kind === 'none') return ui({ msg: 'Pick a crosshair first.' }); const c = Object.assign({}, S.cross, { name: 'My crosshair ' + (S.mine.length + 1), cat: 'Mine' }); U.msg = 'Saved to My crosshairs.'; set({ mine: S.mine.concat(c), cross: Object.assign({}, c) }, ''); }, 'primary')}
+    </section></div>`;
+}
+function colorScreen() {
+  const six = (list, span) => list.map((k) => `<div style="grid-column:span ${span || 2};min-width:0">${colorSlider(k)}</div>`).join('');
+  const grid6 = `<div class="grid" style="${cols(6)};gap:12px 22px">`;
+  let body = '';
+  if (U.colorTab === 'Simple') body = grid6 + six(['saturation', 'brightness', 'vibrance', 'contrast'], 3) + '</div>';
+  if (U.colorTab === 'Advanced') body = grid6 + six(['saturation', 'brightness'], 3) + six(['vibrance', 'contrast', 'warmth']) + six(['hue', 'tint'], 3) + six(['red', 'green', 'blue']) + '</div><p class="cap">Light</p>' + grid6 + six(['dark', 'bright', 'black']) + six(['punch', 'gamma'], 3) + '</div>';
+  if (U.colorTab === 'Curves') body = `<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:24px"><canvas id="curve" width="240" height="240" style="background:var(--panel);border-radius:10px;flex:none"></canvas><div class="grid" style="flex:1">${['black', 'dark', 'bright', 'gamma'].map(colorSlider).join('')}</div></div>`;
+  if (U.colorTab === 'Keys & options') body = `<div class="panel">${keyRow('Color boost on / off', 'color')}${keyRow('Show / hide crosshair', 'cross')}<div class="between"><span>Reset screen colors (emergency)</span><b>Ctrl + Alt + 0</b></div>${check('Turn color boost on when the app starts', S.boostOnStart, () => set({ boostOnStart: !S.boostOnStart }, ''))}<div class="note">Your normal screen colors come back when AimForge closes.</div></div>`;
+  return `<header><h1>${t('Colors')}</h1>${boostButton()}${btn('Reset', () => set({ v: values({}), vision: 'Normal' }, 'c'))}</header>
+  ${U.error ? `<div class="warn">${esc(U.error)}</div>` : ''}
+  <div class="hero" style="height:${U.big ? 380 : 240}px;flex:none"><canvas class="scene" id="ba" width="732" height="${U.big ? 380 : 240}"></canvas>
+    <div id="line" style="position:absolute;top:0;bottom:0;width:2px;background:#fff;left:${U.split * 100}%"></div>
+    <div id="knob" style="position:absolute;top:45%;left:${U.split * 100}%;width:36px;height:36px;margin-left:-17px;border-radius:18px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-weight:700">&lt; &gt;</div>
+    <div class="tag" style="left:10px">BEFORE</div><div class="tag" style="right:10px">AFTER</div>
+    <input type="range" class="ba" aria-label="Before and after divider" min="0" max="1000" value="${U.split * 1000}" id="split"></div>
+  <div class="row">${choices(['Simple', 'Advanced', 'Curves', 'Keys & options'], U.colorTab, (n) => ui({ colorTab: n }))}
+    <span style="flex:1"></span>${btn(U.big ? 'Small preview' : 'Big preview', () => ui({ big: !U.big }))}
+    <label><button ${on(() => $('file').click())}>Use my screenshot</button></label><input type="file" id="file" accept="image/*" hidden></div>
+  ${body}
+  ${U.colorTab === 'Advanced' ? `<p class="cap">Color vision</p><div class="row">${choices(['Normal', 'Red-weak', 'Green-weak', 'Blue-weak'], S.vision, (n) => set({ vision: n }, 'c'))}</div>` : ''}
+  ${['Simple', 'Advanced'].includes(U.colorTab) ? `<p class="cap">Screen colors</p><div class="grid" style="${cols(4)}">${LOOKS.map(look).join('')}</div>` : ''}`;
+}
+function keyRow(label, k) {
+  return `<div class="between"><span>${label}</span><button style="min-width:170px" data-key="${k}" ${on(() => ui({ rec: k }))}>${U.rec === k ? 'Press keys...' : esc(S.keys[k])}</button></div>`;
+}
+const THEMES = [['classic', 'Classic', 'linear-gradient(90deg,#3dff9a 50%,#000 50%)'], ['hard', 'Hard', 'linear-gradient(90deg,#2a1065,#b58cff,#3b6fe0)'], ['chill', 'Chill', 'linear-gradient(90deg,#fff 50%,#89cff0 50%)'], ['perf', 'Perf', 'linear-gradient(90deg,#000 50%,#ffd21f 50%)']];
+function navBar() {
+  const h = U.history.map((n) => `<span style="flex:1;background:var(--acc);height:${clamp(3 + n * 3, 3, 16)}px"></span>`).join('');
+  return `<div class="brand">AimForge</div>
+  ${['Dashboard', 'Crosshair', 'Colors'].map((n) => btn(t(n), () => ui({ tab: n }), 'tab' + (U.tab === n ? ' on' : ''))).join('')}
+  <p class="cap" style="margin-top:12px">${t('Theme')}</p>
+  <div class="grid" style="${cols(2)};gap:6px">${THEMES.map(([id, name, sw]) => `<button class="${S.theme === id ? 'on' : ''}" ${on(() => set({ theme: id }, ''))} style="height:44px;padding:0;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="width:34px;height:8px;border-radius:4px;background:${sw}"></span>${name}</button>`).join('')}</div>
+  <div style="margin-top:auto"><p class="cap" style="border-bottom:1px solid var(--line);padding-bottom:6px">This app</p>
+    <div class="between"><span class="note">CPU</span><b>${U.status.cpu} %</b></div><div class="between"><span class="note">RAM</span><b>${U.status.ram} MB</b></div>
+    <div style="display:flex;align-items:flex-end;gap:2px;height:16px">${h}</div></div>
+  <div class="note">Free. Every feature unlocked.</div>
+  <div class="row" style="flex-wrap:nowrap;gap:6px">${btn(t('Settings'), () => ui({ dialog: 'main' }), '', 'style="flex:1;height:44px;min-width:0"')}
+    <button class="power" aria-label="${t('Quit')}" data-tip="${t('Quit')}" ${on(() => ui({ dialog: 'quit' }))}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3V12M7.5 6.5a8 8 0 1 0 9 0"/></svg></button></div>`;
+}
+function dialog() {
+  if (!U.dialog) return '';
+  if (U.dialog === 'quit') return `<div class="overlay"><div class="dialog" role="dialog" style="width:320px;text-align:center"><h2 style="margin:0">Quit AimForge?</h2><div class="note">The crosshair turns off and your normal screen colors come back.</div>
+    ${btn(t('Quit'), quit, 'primary')}${btn('Cancel', () => ui({ dialog: '' }))}</div></div>`;
+  const pages = {
+    games: ['Allowed in games', 'No games are confirmed yet.', 'Rules differ between games and can change. Check the game rules or ask its support before using an overlay, especially in ranked play.', 'AimForge draws on top of the screen. It does not read or change game files or memory, but that does not guarantee a game allows it.'],
+    support: ['Support AimForge', 'AimForge is free, with every feature unlocked.', 'You can help by telling friends about it and reporting bugs.'],
+    contact: ['Contact support', 'Email: [your support email]', 'Tell us your Windows version, the game, and what went wrong.'],
+    about: ['About AimForge', 'AimForge is a free crosshair app for Windows. Pick or draw a crosshair, fine-tune it, and adjust how colors look.', 'No subscriptions and no locked features.']
+  };
+  const p = pages[U.dialog];
+  const body = p ? `<h3 style="margin:0">${t(p[0])}</h3>${p.slice(1).map((x) => `<p style="margin:0;line-height:1.5">${x}</p>`).join('')}${btn(t('Back'), () => ui({ dialog: 'main' }))}`
+    : `${keyRow('Show / hide crosshair', 'cross')}${keyRow('Settings over your game', 'over')}
+      <div class="note">Click a keybind, then press the new keys. Esc cancels.</div>${U.error ? `<div class="warn">${esc(U.error)}</div>` : ''}
+      <label class="between"><span>${t('Language')}</span><select id="lang" ${on((e) => set({ lang: e.target.value }, ''))}>${LANGS.map((l) => `<option ${S.lang === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      ${check(t('Click sound'), S.sound, () => { set({ sound: !S.sound }, ''); if (S.sound) bubble(); })}
+      ${[['games', 'Allowed in games'], ['support', 'Support AimForge'], ['contact', 'Contact support'], ['about', 'About AimForge']].map(([id, n]) => btn(`<span class="between"><span>${t(n)}</span><span>&gt;</span></span>`, () => ui({ dialog: id }), '', 'style="min-height:42px"')).join('')}`;
+  return `<div class="overlay"><div class="dialog" role="dialog"><div class="between"><h2 style="margin:0">${t('Settings')}</h2>${btn(t('Close'), () => ui({ dialog: '', rec: '' }))}</div>${body}</div></div>`;
+}
+function quit() {
+  U.closed = true;
+  send('/quit', '').then(() => { window.close(); });
+  document.body.innerHTML = '<div style="margin:auto">AimForge is closed. You can close this window.</div>';
+}
+
+/* ---------- drawing the page ---------- */
+function paintCanvases() {
+  document.querySelectorAll('canvas[data-cross]').forEach((cv) => drawCross(cv, JSON.parse(cv.dataset.cross)));
+  const big = $('preview'); if (big) drawCross(big, S.cross);
+  const hc = $('heroCross'); if (hc) { if (S.crossOn) drawCross(hc, S.cross); else hc.width = hc.width; }
+  const back = backs[S.theme] || backs.classic, picture = S.shot ? scene : back;
+  const hero = $('hero'); if (hero) paintScene(hero, back, S.v, S.vision, S.boost, 0);
+  const ba = $('ba'); if (ba) paintScene(ba, picture, S.v, S.vision, S.boost, U.split);
+  document.querySelectorAll('canvas[data-look]').forEach((cv) => paintScene(cv, U.tab === 'Colors' ? picture : back, JSON.parse(cv.dataset.look), 'Normal', true, 0));
+  const cu = $('curve');
+  if (cu) {
+    const x = cu.getContext('2d'); x.clearRect(0, 0, 240, 240);
+    x.strokeStyle = '#777'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, 240); x.lineTo(240, 0); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = getComputedStyle(document.body).getPropertyValue('--acc'); x.lineWidth = 3; x.beginPath();
+    ramp(S.v).forEach((y, i) => x[i ? 'lineTo' : 'moveTo'](i / 255 * 240, 240 - y * 240)); x.stroke();
+  }
+}
+let dragging = false, again = false;
+function render() {
+  if (U.closed) return;
+  /* do not rebuild the page under a slider that is being dragged */
+  if (dragging) { again = true; updateLive(); return; }
+  actions = [];
+  document.documentElement.dataset.theme = S.theme;
+  const main = $('main'), top = main.scrollTop, focus = document.activeElement && document.activeElement.id, caret = focus && document.activeElement.selectionStart;
+  $('nav').innerHTML = navBar();
+  main.innerHTML = U.tab === 'Dashboard' ? dashboard() : U.tab === 'Crosshair' ? crossScreen() : colorScreen();
+  $('modal').innerHTML = dialog();
+  main.scrollTop = top;
+  if (focus && $(focus)) { $(focus).focus({ preventScroll: true }); if (typeof caret === 'number') try { $(focus).setSelectionRange(caret, caret); } catch (e) {} }
+  if (U.rec) { const k = document.querySelector('[data-key="' + U.rec + '"]'); if (k) k.focus({ preventScroll: true }); }
+  paintCanvases();
+}
+function updateLive() {
+  KEYS.forEach((k) => { const o = $('out-c-' + k); if (o) o.textContent = shown(k); });
+  ['l', 'w', 'g', 'dot', 'o', 'r'].forEach((k) => { const o = $('out-x-' + k); if (o) o.textContent = S.cross[k]; });
+  ['opacity', 'offx', 'offy'].forEach((k) => { const o = $('out-s-' + k); if (o) o.textContent = S[k]; });
+  paintCanvases();
+}
+const run = (e) => { const el = e.target.closest('[data-a]'); return el ? [el, actions[+el.dataset.a]] : [null, null]; };
+document.addEventListener('click', (e) => { const [el, fn] = run(e); if (el && el.tagName === 'BUTTON') fn(e); });
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'split') {
+    U.split = e.target.value / 1000; $('line').style.left = $('knob').style.left = U.split * 100 + '%'; paintCanvases(); return;
+  }
+  const [el, fn] = run(e);
+  if (el && ['range', 'color', 'search', 'text'].includes(el.type)) fn(e);
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'file' && e.target.files[0]) {
+    const img = new Image(), url = URL.createObjectURL(e.target.files[0]);
+    img.onload = () => {
+      const cv = document.createElement('canvas'), k = Math.min(1, 1200 / img.naturalWidth);
+      cv.width = img.naturalWidth * k; cv.height = img.naturalHeight * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url); scene.src = cv.toDataURL('image/jpeg', .85); set({ shot: scene.src }, '');
+    };
+    img.src = url; return;
+  }
+  const [el, fn] = run(e);
+  if (el && (el.tagName === 'SELECT' || el.type === 'checkbox')) fn(e);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.type === 'range' || e.target.type === 'color') dragging = e.target.type === 'range';
+  const cell = e.target.closest('.cell');
+  if (cell && e.button === 0) {
+    e.preventDefault(); cell.releasePointerCapture(e.pointerId);
+    U.erasing = U.drawn.includes(cell.dataset.x + ',' + cell.dataset.y); U.last = null; U.painting = true;
+    paint(+cell.dataset.x, +cell.dataset.y);
+  }
+});
+document.addEventListener('pointermove', (e) => {
+  if (!U.painting || !(e.buttons & 1)) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), cell = el && el.closest('.cell');
+  if (cell && (!U.last || U.last[0] !== +cell.dataset.x || U.last[1] !== +cell.dataset.y)) paint(+cell.dataset.x, +cell.dataset.y);
+});
+const release = () => { U.painting = false; if (dragging) { dragging = false; if (again) { again = false; render(); } } };
+document.addEventListener('pointerup', release);
+document.addEventListener('pointercancel', release);
+document.addEventListener('keydown', (e) => {
+  if (!U.rec) { if (e.key === 'Escape' && U.dialog) ui({ dialog: '' }); return; }
+  e.preventDefault();
+  if (e.key === 'Escape') return ui({ rec: '' });
+  if (['Control', 'Shift', 'Alt', 'AltGraph', 'Meta', 'Tab'].includes(e.key)) return;
+  const key = e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : /^F\d\d?$/.test(e.key) ? e.key :
+    ({ ' ': 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'Next' })[e.key];
+  /* a plain letter would be taken away from games and typing, so ask for Ctrl or Alt */
+  if (!key || (!/^F\d/.test(key) && !e.ctrlKey && !e.altKey)) return;
+  const combo = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join(' + ');
+  if (combo === 'Ctrl + Alt + 0' || Object.entries(S.keys).some(([k, v]) => k !== U.rec && v === combo)) return;
+  S.keys = Object.assign({}, S.keys, { [U.rec]: combo });
+  U.rec = ''; pushKeys(); save(); render();
+}, true);
+
+/* ---------- start up ---------- */
+async function get(path) { const r = await fetch(path, { headers: { 'X-Token': TOKEN } }); if (!r.ok) throw new Error(r.status); return r.text(); }
+/* status line: ready|crossOn|colorOn|changeCount|settingsCount|cpu|ram|monitors|message */
+let settingsSeen = 0, failures = 0;
+async function poll() {
+  if (U.closed) return;
+  try {
+    const p = (await get('/status')).split('|'); failures = 0;
+    const before = JSON.stringify([U.status, U.error, U.monitors]);
+    U.status = { cpu: p[5], ram: p[6] }; U.monitors = +p[7]; U.error = p[8] || '';
+    U.history = U.history.concat(+p[5]).slice(-24);
+    let changed = before !== JSON.stringify([U.status, U.error, U.monitors]);
+    if (+p[3] !== U.seq) { U.seq = +p[3]; S.crossOn = p[1] === '1'; S.boost = p[2] === '1'; save(); changed = true; }
+    if (+p[4] !== settingsSeen) { settingsSeen = +p[4]; U.dialog = 'main'; changed = true; }
+    const busy = dragging || U.painting || U.rec || (document.activeElement && ['SELECT', 'INPUT'].includes(document.activeElement.tagName) && document.activeElement.type !== 'checkbox');
+    if (changed) { if (busy) $('nav').querySelectorAll('b').forEach((b, i) => b.textContent = i ? U.status.ram + ' MB' : U.status.cpu + ' %'); else render(); }
+  } catch (e) {
+    if (++failures > 3) { U.error = 'Lost contact with AimForge. Open it again from the desktop.'; render(); }
+  }
+  setTimeout(poll, 1000);
+}
+async function start() {
+  try {
+    const text = await get('/state');
+    if (text) { const saved = JSON.parse(text); S = Object.assign(DEFAULTS(), saved); S.keys = Object.assign(DEFAULTS().keys, saved.keys); }
+    if (!validCross(S.cross)) S.cross = Object.assign({}, LIB[0]);
+    S.v = values(S.v || {});
+    const p = (await get('/status')).split('|');
+    U.seq = +p[3]; settingsSeen = +p[4]; U.monitors = +p[7];
+    if (p[0] === '1') { S.crossOn = p[1] === '1'; S.boost = p[2] === '1'; }
+    else { S.boost = S.boostOnStart; S.crossOn = true; }
+  } catch (e) { U.error = 'Start AimForge.exe to use this window.'; }
+  if (S.shot) scene.src = S.shot;
+  pushKeys(); pushOverlay(); pushColor(); render(); poll();
+}
+start();
+</script>
+</body>
+</html>
